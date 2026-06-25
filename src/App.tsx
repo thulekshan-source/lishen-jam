@@ -62,8 +62,11 @@ type RoomState = {
 };
 
 const moods = ['Party', 'Chill', 'Kuthu', 'Fresh'] as const;
-const apiBase = import.meta.env.DEV ? `http://${window.location.hostname}:5174` : '';
-const socketUrl = import.meta.env.DEV ? `http://${window.location.hostname}:5174` : window.location.origin;
+// In dev: Vite proxies /api and /socket.io to localhost:5174
+// In prod: the Express server serves the frontend AND handles /api + sockets on the same origin
+const apiBase = '';
+const socketUrl = '';
+
 
 function App() {
   const [socket, setSocket] = useState<Socket | null>(null);

@@ -2,10 +2,20 @@ import express from 'express';
 import cors from 'cors';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distPath = path.resolve(__dirname, '../dist');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Serve the built React frontend in production
+if (process.env.NODE_ENV !== 'development') {
+  app.use(express.static(distPath));
+}
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
@@ -522,7 +532,14 @@ app.get('/api/search', async (req, res) => {
   }
 });
 
+// Catch-all: serve React app for any non-API route (client-side routing)
+if (process.env.NODE_ENV !== 'development') {
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
+
 const port = Number(process.env.PORT ?? 5174);
-httpServer.listen(port, () => {
-  console.log(`Backend API and socket server running at http://localhost:${port}`);
+httpServer.listen(port, '0.0.0.0', () => {
+  console.log(`Server running at http://0.0.0.0:${port}`);
 });
